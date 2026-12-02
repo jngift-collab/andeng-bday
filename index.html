@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Happy Birthday!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Homemade+Apple&family=Patrick+Hand&family=Caveat:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+/* ===== Palette ===== */
+:root{
+  --navy:#2f4fa0;
+  --blue:#3a63cc;
+  --sky:#bcd3f3;
+  --cream:#fbf4e1;
+  --paper:#fffaf0;
+  --gold:#e6b84a;
+  --ink:#27408a;
+  --script:'Homemade Apple','Caveat',cursive;
+  --hand:'Patrick Hand','Caveat',cursive;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:var(--hand);color:var(--ink);overflow:hidden;
+  /* watercolor checkerboard */
+  background-color:#f3ead0;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .25  0 0 0 0 .4  0 0 0 0 .8  0 0 0 .55 -.12'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E"),
+    conic-gradient(#9dbbea 25%,#f6ecd2 0 50%,#9dbbea 0 75%,#f6ecd2 0);
+  background-size:300px 300px, 120px 120px;
+}
+.hidden{display:none !important}
+
+/* ===== Type ===== */
+.script{font-family:var(--script);color:var(--navy);font-weight:400;line-height:1.35}
+.hand{font-family:var(--hand);color:var(--ink)}
+.big{font-size:clamp(1.7rem,6vw,3rem)}
+.mid{font-size:clamp(1.1rem,3.6vw,1.6rem)}
+.small{font-size:clamp(.95rem,3vw,1.35rem)}
+.tiny{font-size:.95rem;opacity:.7}
+
+/* ===== Pages ===== */
+.page{
+  position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
+  gap:14px;padding:24px;text-align:center;
+}
+.page.active{display:flex;animation:pageIn .6s ease both}
+@keyframes pageIn{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:none}}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:50;transition:opacity .35s}
+#flash.on{opacity:1}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
+
+/* ===== Cards, buttons ===== */
+.card{
+  background:var(--cream);border:4px solid var(--navy);border-radius:10px;
+  box-shadow:0 0 0 6px var(--cream),0 0 0 9px var(--navy);position:relative;
+}
+.btn{
+  font-family:var(--script);font-size:1rem;color:var(--cream);background:var(--navy);
+  border:none;border-radius:999px;padding:12px 26px;cursor:pointer;
+  box-shadow:0 4px 0 #1b3175;transition:transform .15s;
+}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #1b3175}
+.small-btn{font-size:.85rem;padding:9px 20px}
+.back{
+  position:absolute;top:max(16px,env(safe-area-inset-top));right:20px;z-index:5;
+  width:44px;height:44px;border-radius:50%;border:3px solid var(--navy);background:var(--cream);
+  color:var(--navy);font-size:1.4rem;cursor:pointer;
+}
+button:focus-visible{outline:3px dashed var(--gold);outline-offset:4px}
+
+/* ===== Countdown ===== */
+.countdown-card{padding:34px 28px 28px;max-width:520px;width:100%;display:flex;flex-direction:column;align-items:center;gap:16px}
+.tape{position:absolute;top:-18px;width:80px;height:26px;background:rgba(188,211,243,.85);
+  background-image:repeating-linear-gradient(45deg,transparent 0 6px,rgba(255,255,255,.35) 6px 12px)}
+.tape-l{left:-18px;transform:rotate(-35deg)}
+.tape-r{right:-18px;transform:rotate(35deg)}
+.cd-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%}
+.cd-box{background:var(--paper);border:3px solid var(--navy);border-radius:10px;padding:12px 4px;display:flex;flex-direction:column;gap:2px}
+.cd-box b{font-family:var(--hand);font-size:clamp(1.6rem,8vw,2.6rem);color:var(--blue);font-weight:400}
+.cd-box span{font-size:.9rem}
+.countdown-card.done .cd-grid{display:none}
+
+/* ===== Gift ===== */
+.title-tilt{transform:rotate(-3deg)}
+.gift-btn,.cake-btn{background:none;border:none;cursor:pointer}
+.gift-svg{width:clamp(150px,34vw,220px);animation:bob 2.4s ease-in-out infinite;filter:drop-shadow(0 8px 0 rgba(47,79,160,.15))}
+.gift-btn:hover .gift-svg{animation:wiggle .5s ease infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(1.5deg)}}
+@keyframes wiggle{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+.gift-btn.open .gift-svg{animation:pop .5s ease forwards}
+@keyframes pop{to{transform:scale(1.5);opacity:0}}
+
+/* ===== Menu ===== */
+.menu-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;width:min(78vw,300px,46vh)}
+.tile{
+  aspect-ratio:1;background:var(--cream);border:4px solid var(--navy);border-radius:12px;padding:12px;cursor:pointer;
+  box-shadow:0 0 0 4px var(--cream),0 0 0 7px var(--navy);transition:transform .2s;
+}
+.tile:hover{transform:rotate(-3deg) scale(1.05)}
+.tile svg{width:100%;height:100%}
+.tile.visited{background:var(--sky)}
+.menu-hint{transform:rotate(-3deg);margin-top:8px}
+
+/* ===== Photos ===== */
+.photo-wall{position:relative;width:min(94vw,900px);height:72vh}
+.polaroid{
+  position:absolute;width:var(--w,26%);background:#fff;padding:6px 6px 22px;box-shadow:0 6px 14px rgba(39,64,138,.28);
+  transform:rotate(var(--r));cursor:pointer;transition:transform .25s,z-index 0s;border:none;
+}
+.polaroid:hover{transform:rotate(0) scale(1.12);z-index:10}
+.polaroid img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#cfe2f7}
+.polaroid::before{content:"";position:absolute;top:-10px;left:35%;width:30%;height:18px;background:rgba(188,211,243,.8)}
+.wall-note{position:absolute;bottom:16px;font-size:1.1rem}
+.bunting{position:absolute;left:0;width:100%;height:46px;pointer-events:none;
+  background:
+   conic-gradient(from 180deg at 50% 0,var(--sky) 0 25%,transparent 0) 0 0/46px 46px;opacity:.9}
+.b1{top:8px}.b2{display:none}
+.lightbox{position:fixed;inset:0;background:rgba(20,35,80,.82);display:flex;align-items:center;justify-content:center;z-index:40;cursor:zoom-out}
+.lightbox img{max-width:88vw;max-height:82vh;border:10px solid #fff;border-bottom-width:34px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+
+/* ===== Music ===== */
+.music-card{display:flex;align-items:center;gap:0;padding:22px;width:min(94vw,720px);overflow:hidden}
+.player{flex:1;background:var(--sky);border:3px solid var(--navy);border-radius:16px;padding:12px;z-index:2}
+.yt-wrap{position:relative;aspect-ratio:16/9;background:#12162a;border-radius:8px;overflow:hidden}
+.yt-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.yt-empty{display:grid;place-items:center;height:100%;color:#cfe;font-size:1rem;padding:10px}
+.song-title{margin-top:10px}
+.vinyl{
+  width:clamp(120px,32vw,220px);aspect-ratio:1;border-radius:50%;margin-left:-60px;flex:none;
+  background:repeating-radial-gradient(#111 0 3px,#1d1d1d 3px 5px);animation:spin 5s linear infinite;
+  display:grid;place-items:center;box-shadow:0 4px 10px rgba(0,0,0,.35)
+}
+.vinyl-label{width:34%;aspect-ratio:1;border-radius:50%;background:var(--sky);border:3px solid #e8eefb}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ===== Flowers ===== */
+.flowers-card{display:flex;gap:16px;align-items:center;padding:22px;width:min(94vw,760px)}
+.msg-list{flex:1;list-style:none;display:flex;flex-direction:column;gap:9px;background:var(--blue);padding:12px;border-radius:12px}
+.msg-list li{
+  display:flex;gap:8px;align-items:center;opacity:0;transform:translateX(-14px);
+  animation:slideMsg .5s ease forwards;
+}
+.msg-list li i{flex:none;width:30px;height:30px;border-radius:6px;background:#e8f0fc;display:grid;place-items:center;font-style:normal}
+.msg-list li span{flex:1;text-align:left;background:#dbe8fa;border-radius:8px;padding:6px 12px;font-size:clamp(.85rem,2.6vw,1.1rem);color:var(--navy)}
+@keyframes slideMsg{to{opacity:1;transform:none}}
+.bouquet{width:clamp(90px,24vw,150px);flex:none}
+.bouquet svg{width:100%;animation:bob 3s ease-in-out infinite}
+
+/* ===== Cake ===== */
+.cake-svg{width:clamp(200px,52vw,320px)}
+.flame{transform-box:fill-box;transform-origin:50% 100%;animation:flicker .5s ease-in-out infinite alternate}
+.flame:nth-child(2){animation-delay:.15s}.flame:nth-child(3){animation-delay:.3s}
+@keyframes flicker{to{transform:scale(.88,1.1) rotate(4deg)}}
+.flames.out .flame{animation:none;opacity:0;transition:opacity .6s}
+
+/* ===== Final ===== */
+.final{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;width:min(94vw,560px);max-height:100vh;overflow-y:auto;padding:16px 8px;scrollbar-width:none}
+.final-photo{width:min(60vw,220px);background:#fff;padding:8px 8px 8px;border:5px solid var(--navy);border-radius:10px;box-shadow:0 8px 18px rgba(39,64,138,.3);transform:rotate(-2deg)}
+.final-photo img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#cfe2f7}
+.tape-text{background:rgba(255,255,255,.85);padding:6px 14px;transform:rotate(-2deg)}
+.letter{padding:22px 20px 18px;text-align:left;width:100%}
+.letter .mid{margin-bottom:8px}
+.letter p.hand{font-size:clamp(.95rem,3vw,1.15rem);line-height:1.5;white-space:pre-line}
+.sign{text-align:right;margin-top:10px}
+.pin{position:absolute;top:-12px;left:18px;width:50px;height:14px;border:3px solid #b9a45a;border-radius:10px;transform:rotate(-20deg)}
+.deco{position:absolute;width:70px;height:110px;pointer-events:none;animation:bob 3.5s ease-in-out infinite}
+.d-balloons-l{left:-4px;top:80px;background:radial-gradient(circle at 30% 30%,#7aa7e0 0 28px,transparent 29px),radial-gradient(circle at 70% 40%,#f6ecd2 0 24px,transparent 25px),radial-gradient(circle at 45% 70%,#3a63cc 0 22px,transparent 23px)}
+.d-balloons-r{right:-4px;top:140px;animation-delay:1s;background:radial-gradient(circle at 60% 30%,#3a63cc 0 26px,transparent 27px),radial-gradient(circle at 30% 60%,#7aa7e0 0 22px,transparent 23px)}
+
+/* ===== Throwback video + mute button ===== */
+.tile.wide{grid-column:1/-1;justify-self:center;width:calc(50% - 7px)}
+.video-card{padding:14px;width:min(94vw,640px)}
+.video-card video{display:block;width:100%;max-height:68vh;border-radius:6px;background:#12162a}
+.video-card .yt-empty{color:var(--navy);padding:30px 10px}
+#mute-btn{
+  position:fixed;top:max(16px,env(safe-area-inset-top));left:20px;z-index:30;width:44px;height:44px;border-radius:50%;
+  border:3px solid var(--navy);background:var(--cream);font-size:1.15rem;cursor:pointer;
+}
+
+/* ===== Mobile ===== */
+@media (max-width:560px){
+  .music-card{flex-direction:column;padding:16px}
+  .vinyl{margin:-40px 0 0 120px}
+  .flowers-card{flex-direction:column}
+  .photo-wall{height:68vh}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+
+</style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+  <button id="mute-btn" class="hidden" aria-label="Toggle background music">🔊</button>
+  <div id="flash"></div>
+
+  <!-- ============ PAGE 0: COUNTDOWN (locks everything until it hits zero) ============ -->
+  <section class="page" id="page-countdown">
+    <div class="card countdown-card">
+      <span class="tape tape-l"></span><span class="tape tape-r"></span>
+      <p class="script small" id="cd-kicker">Something special is waiting for you...</p>
+      <h1 class="script big" id="cd-title">Almost your day!</h1>
+      <div class="cd-grid" id="cd-grid">
+        <div class="cd-box"><b id="cd-d">00</b><span>days</span></div>
+        <div class="cd-box"><b id="cd-h">00</b><span>hours</span></div>
+        <div class="cd-box"><b id="cd-m">00</b><span>mins</span></div>
+        <div class="cd-box"><b id="cd-s">00</b><span>secs</span></div>
+      </div>
+      <p class="hand" id="cd-note">Come back when the clock hits zero 🔒</p>
+      <button class="btn hidden" id="cd-open">Open your surprise 🎁</button>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 1: GIFT ============ -->
+  <section class="page" id="page-gift">
+    <h1 class="script big title-tilt" id="gift-title">Happy Birthday!</h1>
+    <button class="gift-btn" id="gift-btn" aria-label="Open the gift">
+      <svg viewBox="0 0 160 170" class="gift-svg">
+        <g stroke="#2f4fa0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M22 70 L80 90 L138 70 L138 142 L80 164 L22 142 Z" fill="#f6ecd2"/>
+          <path d="M80 90 L80 164" fill="none"/>
+          <path d="M22 70 L80 50 L138 70 L80 90 Z" fill="#fbf4e1"/>
+          <path d="M66 58 L80 90 L94 58 Z" fill="#2f55b8"/>
+          <path d="M80 56 C60 20 28 28 46 50 C58 62 76 58 80 56 Z" fill="#3a63cc"/>
+          <path d="M80 56 C100 20 132 28 114 50 C102 62 84 58 80 56 Z" fill="#3a63cc"/>
+          <circle cx="80" cy="56" r="8" fill="#2f55b8"/>
+          <path d="M42 122 c-4 -6 4 -10 7 -4 c3 -6 11 -2 7 4 l-7 8 z" fill="#2f55b8" stroke-width="2"/>
+        </g>
+      </svg>
+    </button>
+    <p class="hand sub" id="gift-sub">You have a surprise waiting for you.</p>
+    <p class="hand tiny">(tap the gift)</p>
+  </section>
+
+  <!-- ============ PAGE 2: MENU ============ -->
+  <section class="page" id="page-menu">
+    <div class="menu-grid" id="menu-grid">
+      <button class="tile" data-go="photos" aria-label="Photos">
+        <svg viewBox="0 0 80 80"><rect x="10" y="14" width="60" height="50" rx="4" fill="#fbf4e1" stroke="#2f4fa0" stroke-width="3"/><path d="M14 56 L32 36 L44 48 L54 38 L66 54 L66 60 L14 60Z" fill="#7aa7e0" stroke="#2f4fa0" stroke-width="2.5" stroke-linejoin="round"/><circle cx="52" cy="26" r="5" fill="#f2d98d" stroke="#2f4fa0" stroke-width="2"/></svg>
+      </button>
+      <button class="tile" data-go="music" aria-label="Music">
+        <svg viewBox="0 0 80 80"><g fill="#2f4fa0"><path d="M34 54V20l30-8v34" fill="none" stroke="#2f4fa0" stroke-width="5" stroke-linejoin="round"/><ellipse cx="26" cy="56" rx="10" ry="8"/><ellipse cx="56" cy="48" rx="10" ry="8"/></g><path d="M12 22 l3 4 l-3 4 l-3 -4z M68 62 l2 3 l-2 3 l-2 -3z" fill="#e6b84a"/></svg>
+      </button>
+      <button class="tile" data-go="flowers" aria-label="Flowers">
+        <svg viewBox="0 0 80 80"><g stroke="#2f4fa0" stroke-width="2.5" stroke-linejoin="round"><path d="M40 70 L28 40 h24z" fill="#f6ecd2"/><path d="M26 20 q-6 12 4 20 q10 -8 -4 -20z" fill="#5d8be0"/><path d="M40 12 q-8 14 0 26 q8 -12 0 -26z" fill="#3a63cc"/><path d="M54 20 q6 12 -4 20 q-10 -8 4 -20z" fill="#5d8be0"/><path d="M34 52 q6 6 12 0" fill="none"/></g></svg>
+      </button>
+      <button class="tile" data-go="cake" aria-label="Cake">
+        <svg viewBox="0 0 80 80"><g stroke="#2f4fa0" stroke-width="2.5" stroke-linejoin="round"><rect x="16" y="40" width="48" height="26" rx="5" fill="#fbf4e1"/><path d="M16 50 q8 8 16 0 t16 0 t16 0" fill="#bcd3f3"/><rect x="38" y="28" width="4" height="12" fill="#5d8be0"/><path d="M40 16 q-5 6 0 10 q5 -4 0 -10z" fill="#f2c14e"/></g></svg>
+      </button>
+      <button class="tile wide" data-go="video" aria-label="Throwback video">
+        <svg viewBox="0 0 80 80"><g stroke="#2f4fa0" stroke-width="3" stroke-linejoin="round"><rect x="10" y="22" width="46" height="36" rx="6" fill="#fbf4e1"/><path d="M56 34 L72 24 V56 L56 46Z" fill="#7aa7e0"/><path d="M30 31 L42 40 L30 49Z" fill="#2f4fa0"/></g></svg>
+      </button>
+    </div>
+    <p class="script small menu-hint">Click one to proceed!</p>
+  </section>
+
+  <!-- ============ PAGE 3: PHOTOS ============ -->
+  <section class="page" id="page-photos">
+    <button class="back" data-go="menu" aria-label="Back">↩</button>
+    <div class="bunting b1"></div><div class="bunting b2"></div>
+    <div class="photo-wall" id="photo-wall"></div>
+    <p class="hand wall-note">happy birthday! tap a photo to zoom</p>
+    <div class="lightbox hidden" id="lightbox"><img alt="" id="lightbox-img" /></div>
+  </section>
+
+  <!-- ============ PAGE 4: MUSIC ============ -->
+  <section class="page" id="page-music">
+    <button class="back" data-go="menu" aria-label="Back">↩</button>
+    <div class="card music-card">
+      <div class="player">
+        <div class="yt-wrap" id="yt-wrap"></div>
+        <p class="script small song-title" id="song-title"></p>
+      </div>
+      <div class="vinyl" id="vinyl"><div class="vinyl-label"></div></div>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 4b: THROWBACK VIDEO ============ -->
+  <section class="page" id="page-video">
+    <button class="back" data-go="menu" aria-label="Back">↩</button>
+    <p class="script small" id="video-title"></p>
+    <div class="card video-card">
+      <video id="throwback" controls playsinline preload="metadata"></video>
+      <p class="yt-empty hidden" id="video-empty">Add your video file in the CONFIG at the top of this file 🎬</p>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 5: FLOWERS ============ -->
+  <section class="page" id="page-flowers">
+    <button class="back" data-go="menu" aria-label="Back">↩</button>
+    <div class="card flowers-card">
+      <ul class="msg-list" id="msg-list"></ul>
+      <div class="bouquet">
+        <svg viewBox="0 0 120 190">
+          <g stroke="#2f4fa0" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M60 110 C58 140 56 160 54 176" fill="none" stroke="#5b8f6a"/>
+            <path d="M32 70 q-14 22 6 40 q18 -18 -6 -40z" fill="#5d8be0"/>
+            <path d="M60 30 q-18 28 0 56 q18 -28 0 -56z" fill="#3a63cc"/>
+            <path d="M90 66 q14 24 -6 42 q-18 -20 6 -42z" fill="#7aa7e0"/>
+            <path d="M24 112 L60 96 L96 112 L70 180 L50 180 Z" fill="#f6ecd2"/>
+            <path d="M44 118 q16 -10 32 0 l-16 14 z" fill="#3a63cc"/>
+          </g>
+        </svg>
+        <p class="script small">Flowers for you!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 6: CAKE ============ -->
+  <section class="page" id="page-cake">
+    <button class="back" data-go="menu" aria-label="Back">↩</button>
+    <button class="cake-btn" id="cake-btn" aria-label="Blow the candles">
+      <svg viewBox="0 0 200 190" class="cake-svg">
+        <g stroke="#2f4fa0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+          <ellipse cx="100" cy="168" rx="80" ry="12" fill="#e7eef9"/>
+          <path d="M30 105 v50 q70 28 140 0 v-50z" fill="#fbf4e1"/>
+          <ellipse cx="100" cy="105" rx="70" ry="22" fill="#fffaf0"/>
+          <path d="M30 105 q10 22 22 8 q12 22 24 4 q12 24 24 2 q12 22 24 2 q12 20 22 -4 q12 16 24 -12" fill="#bcd3f3"/>
+          <rect x="62" y="68" width="8" height="34" fill="#7aa7e0"/>
+          <rect x="96" y="60" width="8" height="40" fill="#3a63cc"/>
+          <rect x="130" y="68" width="8" height="34" fill="#7aa7e0"/>
+        </g>
+        <g class="flames" id="flames">
+          <path class="flame" d="M66 44 q-9 11 0 20 q9 -9 0 -20z" fill="#f2c14e" stroke="#c58a14" stroke-width="2"/>
+          <path class="flame" d="M100 36 q-9 11 0 20 q9 -9 0 -20z" fill="#f2c14e" stroke="#c58a14" stroke-width="2"/>
+          <path class="flame" d="M134 44 q-9 11 0 20 q9 -9 0 -20z" fill="#f2c14e" stroke="#c58a14" stroke-width="2"/>
+        </g>
+      </svg>
+    </button>
+    <p class="script small" id="cake-text">Blow your candles!</p>
+    <p class="hand tiny" id="cake-hint">(tap the cake or blow into your mic)</p>
+  </section>
+
+  <!-- ============ PAGE 7: FINAL ============ -->
+  <section class="page" id="page-final">
+    <div class="final">
+      <div class="deco d-balloons-l"></div>
+      <div class="deco d-balloons-r"></div>
+      <div class="final-photo"><img id="final-photo" alt="" /></div>
+      <p class="script small tape-text">happy birthday, <span id="final-name"></span>!</p>
+      <div class="letter card">
+        <span class="pin"></span>
+        <h2 class="script mid">Happy birthday!</h2>
+        <p class="hand" id="letter-body"></p>
+        <p class="script small sign" id="letter-sign"></p>
+      </div>
+      <button class="btn small-btn" data-go="menu">Back to menu</button>
+    </div>
+  </section>
+
+  <script>
+/* =====================================================================
+   EDIT THIS PART ONLY  ✏️
+   ===================================================================== */
+const CONFIG = {
+  // Her name / what you call her
+  name: "andeng!",
+
+  // Birthday countdown target (YOUR LOCAL TIME, format: YYYY-MM-DDTHH:MM:SS)
+  // Nothing opens until this moment arrives.
+  birthday: "2026-12-04T00:00:00",
+
+  // Set true while you are testing so the countdown is skipped.
+  // (You can also open index.html?test in the browser.)
+  skipCountdown: false,
+
+  // Photos: put image files inside the /photos folder and list them here.
+  // If a file is missing, a pretty placeholder shows instead.
+  photos: [
+    "1.jpg", "2.jpg", "3.jpg", "4.jpg", 
+    "5.jpg", "6.jpg", "7.jpg", "8.jpg",
+    "9.jpg", "10.jpg", "11.jpg", "12.jpg",
+    "13.jpg", "14.jpg", "15.jpg", "16.jpg",
+    "17.jpg", "18.jpg", "19.jpg", "20.jpg",
+    "21.jpg", "22.jpg", "23.jpg", "24.jpg"
+  ],
+  finalPhoto: "18.jpg",   // the photo shown on the last card
+
+  // Background music (plays softly on every page, pauses on the music/video pages).
+  // Put an mp3 in a /music folder. Leave "" to turn it off.
+  bgMusic: "1.mp3",
+  bgVolume: 0.54,                   // 0 (silent) to 1 (full)
+
+  // Throwback video: put an mp4 in a /videos folder. Leave "" to turn it off.
+  videoSrc: "throwback.mp4",
+  videoPoster: "",                  // optional thumbnail image, e.g. "photos/thumb.jpg"
+  videoTitle: "Throwback Memories",
+
+  // Music: paste the YouTube video ID (the part after v= in the link)
+  youtubeId: "?si=jMo712sztJfITVB3",                    // e.g. "dQw4w9WgXcQ"
+  songTitle: "“Count on me” – Bruno Mars",
+
+  // Sweet messages on the flowers page (add/remove as many as you like)
+  messages: [
+  "you're a real one",
+  "glad I have you in my corner",
+  "life is way more fun with you around",
+  "always down for whatever",
+  "thanks for keeping things real",
+  "good vibes only when we hang out",
+  "appreciate you more than you know",
+  "best random talks and laughs",
+  "you never miss with the energy",
+  "grateful to call you a friend",
+  "always got your back",
+  "making ordinary days memorable",
+  "zero dull moments with you",
+  "cheers to more good times ahead",
+  "so glad our paths crossed",
+  "you bring the best energy",
+  "always rooting for you",
+  "solid friend through and through",
+  "here's to more laughs soon",
+  "stay awesome just the way you are"
+  ],
+
+  // The letter on the last card
+  letter:
+`I hope your day is filled with love, laughter, and all your favorite little things. You deserve every bit of happiness, and more.
+
+Sorry sa lahat ng nagawa kong mali pero kung hindi rin kay tito JD di tayo mag aayos ulit, salamat ng marami kahit papaano andeng pinapatawad mo ako
+kahit na mayroon tayong di pag kakaintidihan. Ito yung request mo na gawan ka ng sariling website mo para makabago naman hahahaha. 
+sana makahanap ka nang mag papasaya pa sayo lalo yung dika na iiwan at sasaktan ipag panata mo lang at makatapos ka sana ng iyong pag-aaral.
+
+Today is all about celebrating you and how special you are. May this new year bring you so many beautiful moments.
+
+Thank you for being my person.`,
+  from: "Your Mapmusit"
+};
+/* ===================================================================== */
+
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const target = new Date(CONFIG.birthday).getTime();
+const testMode = CONFIG.skipCountdown || location.search.includes("test");
+const isUnlocked = () => testMode || Date.now() >= target;
+
+/* ---------- Page navigation (with countdown lock) ---------- */
+let current = null;
+function goTo(name, { flash = false } = {}) {
+  // THE LOCK: any page other than the countdown is refused until time is up
+  if (name !== "countdown" && !isUnlocked()) name = "countdown";
+  const show = () => {
+    $$(".page").forEach(p => p.classList.remove("active"));
+    $("#page-" + name).classList.add("active");
+    current = name;
+    onEnter(name);
+  };
+  if (flash) {
+    const f = $("#flash");
+    f.classList.add("on");
+    setTimeout(() => { show(); f.classList.remove("on"); }, 380);
+  } else show();
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-go]");
+  if (b) goTo(b.dataset.go, { flash: true });
+});
+
+function onEnter(name) {
+  if (name === "photos") buildPhotos();
+  if (name === "music") buildMusic();
+  if (name === "flowers") buildMessages();
+  if (name === "cake") resetCake();
+  if (name === "final") buildFinal();
+  if (name !== "music") $("#yt-wrap").innerHTML = ""; // stop music when leaving
+  if (name === "video") buildVideo(); else stopVideo();
+  // background music: on for every unlocked page, ducked on music/video pages
+  if (name === "countdown") $("#mute-btn").classList.add("hidden");
+  else { startBgm(); }
+  if (name === "music" || name === "video") pauseBgm(); else resumeBgm();
+}
+
+/* ---------- Countdown ---------- */
+const pad = n => String(n).padStart(2, "0");
+function tick() {
+  const diff = target - Date.now();
+  if (!testMode && diff > 0) {
+    $("#cd-d").textContent = pad(Math.floor(diff / 864e5));
+    $("#cd-h").textContent = pad(Math.floor(diff / 36e5) % 24);
+    $("#cd-m").textContent = pad(Math.floor(diff / 6e4) % 60);
+    $("#cd-s").textContent = pad(Math.floor(diff / 1e3) % 60);
+    // if someone changes the clock/hacks back into another page, push them back
+    if (current !== "countdown") goTo("countdown");
+  } else if (!$("#cd-open").dataset.ready) {
+    // time is up!
+    $("#cd-open").dataset.ready = "1";
+    $(".countdown-card").classList.add("done");
+    $("#cd-kicker").textContent = "The wait is over...";
+    $("#cd-title").textContent = `Happy Birthday, ${CONFIG.name}!`;
+    $("#cd-note").textContent = "Your surprise is ready 💙";
+    $("#cd-open").classList.remove("hidden");
+    if (current === "countdown") burst();
+  }
+}
+$("#cd-open").addEventListener("click", () => goTo("gift", { flash: true }));
+
+/* ---------- Gift ---------- */
+$("#gift-title").textContent = `Happy Birthday, ${CONFIG.name}!`;
+$("#gift-btn").addEventListener("click", () => {
+  $("#gift-btn").classList.add("open");
+  burst();
+  setTimeout(() => { $("#gift-btn").classList.remove("open"); goTo("menu", { flash: true }); }, 700);
+});
+
+/* ---------- Menu: mark visited ---------- */
+$$(".tile").forEach(t => t.addEventListener("click", () => t.classList.add("visited")));
+
+/* ---------- Photos ---------- */
+const placeholder = i => "data:image/svg+xml;utf8," + encodeURIComponent(
+  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><rect width='200' height='200' fill='#cfe2f7'/>
+   <circle cx='140' cy='55' r='18' fill='#f6e3a1'/><path d='M0 160 Q60 100 110 150 T200 130 V200 H0Z' fill='#8bb760'/>
+   <text x='100' y='188' font-size='14' text-anchor='middle' fill='#27408a' font-family='sans-serif'>photo ${i + 1}</text></svg>`);
+
+function buildPhotos() {
+  const wall = $("#photo-wall");
+  if (wall.dataset.built) return;
+  wall.dataset.built = "1";
+  const n = CONFIG.photos.length;
+  const cols = n > 6 ? 4 : 3;
+  const rows = Math.ceil(n / cols);
+  CONFIG.photos.forEach((src, i) => {
+    const el = document.createElement("button");
+    el.className = "polaroid";
+    const w = 100 / cols - 4;
+    el.style.setProperty("--w", w + "%");
+    el.style.setProperty("--r", (Math.random() * 16 - 8).toFixed(1) + "deg");
+    el.style.left = ((i % cols) * (100 / cols) + 1 + Math.random() * 2) + "%";
+    el.style.top = (Math.floor(i / cols) * (88 / rows) + 6 + Math.random() * 3) + "%";
+    const img = new Image();
+    img.src = src; img.alt = "Photo " + (i + 1);
+    img.onerror = () => { img.onerror = null; img.src = placeholder(i); };
+    el.appendChild(img);
+    el.addEventListener("click", () => { $("#lightbox-img").src = img.src; $("#lightbox").classList.remove("hidden"); });
+    wall.appendChild(el);
+  });
+}
+$("#lightbox").addEventListener("click", () => $("#lightbox").classList.add("hidden"));
+
+/* ---------- Music ---------- */
+function buildMusic() {
+  $("#song-title").textContent = CONFIG.songTitle;
+  const wrap = $("#yt-wrap");
+  if (!CONFIG.youtubeId) {
+    wrap.innerHTML = `<div class="yt-empty">Add your YouTube video ID in the CONFIG at the top of this file 🎵</div>`;
+    return;
+  }
+  wrap.innerHTML = `<iframe src="https://www.youtube.com/embed/${CONFIG.youtubeId}?autoplay=1&rel=0"
+    allow="autoplay; encrypted-media" allowfullscreen title="Song"></iframe>`;
+}
+
+/* ---------- Throwback video ---------- */
+function buildVideo() {
+  $("#video-title").textContent = CONFIG.videoTitle;
+  const v = $("#throwback");
+  if (!CONFIG.videoSrc) { v.classList.add("hidden"); $("#video-empty").classList.remove("hidden"); return; }
+  if (!v.getAttribute("src")) {
+    v.src = CONFIG.videoSrc;
+    if (CONFIG.videoPoster) v.poster = CONFIG.videoPoster;
+    v.onerror = () => { v.classList.add("hidden"); $("#video-empty").classList.remove("hidden"); };
+  }
+}
+function stopVideo() { const v = $("#throwback"); if (v) v.pause(); }
+$("#throwback").addEventListener("play", pauseBgm);
+$("#throwback").addEventListener("pause", () => { if (current !== "video") resumeBgm(); });
+
+/* ---------- Background music ---------- */
+const bgm = CONFIG.bgMusic ? new Audio(CONFIG.bgMusic) : null;
+let bgmMuted = false, bgmDucked = false, bgmFade = null;
+if (bgm) { bgm.loop = true; bgm.volume = 0; }
+function fadeBgm(to, ms = 700) {
+  if (!bgm) return;
+  clearInterval(bgmFade);
+  const from = bgm.volume, steps = 14; let i = 0;
+  bgmFade = setInterval(() => {
+    i++; bgm.volume = Math.max(0, Math.min(1, from + (to - from) * (i / steps)));
+    if (i >= steps) { clearInterval(bgmFade); if (to === 0) bgm.pause(); }
+  }, ms / steps);
+}
+function startBgm() {
+  if (!bgm || !isUnlocked()) return;
+  $("#mute-btn").classList.remove("hidden");
+  if (bgmMuted || bgmDucked || !bgm.paused) return;
+  bgm.play().then(() => fadeBgm(CONFIG.bgVolume)).catch(() => {}); // needs a tap first; retried on next tap
+}
+function pauseBgm()  { bgmDucked = true;  fadeBgm(0, 500); }
+function resumeBgm() { bgmDucked = false; if (!bgmMuted) startBgm(); }
+$("#mute-btn").addEventListener("click", () => {
+  bgmMuted = !bgmMuted;
+  $("#mute-btn").textContent = bgmMuted ? "🔇" : "🔊";
+  if (bgmMuted) fadeBgm(0, 300); else startBgm();
+});
+// browsers block sound until the first tap — start music on the first tap anywhere
+document.addEventListener("pointerdown", () => { if (current !== "countdown") startBgm(); });
+
+/* ---------- Flowers (messages appear one by one) ---------- */
+function buildMessages() {
+  const ul = $("#msg-list");
+  ul.innerHTML = "";
+  CONFIG.messages.forEach((m, i) => {
+    const li = document.createElement("li");
+    li.style.animationDelay = (i * 0.45) + "s";
+    li.innerHTML = `<i>🌷</i><span></span>`;
+    li.querySelector("span").textContent = m;
+    ul.appendChild(li);
+  });
+}
+
+/* ---------- Cake: tap OR blow into mic ---------- */
+let blown = false, micStream = null, micTimer = null;
+function resetCake() {
+  blown = false;
+  $("#flames").classList.remove("out");
+  $("#cake-text").textContent = "Blow your candles!";
+  $("#cake-hint").classList.remove("hidden");
+  startMic();
+}
+function blowOut() {
+  if (blown) return;
+  blown = true;
+  stopMic();
+  $("#flames").classList.add("out");
+  $("#cake-text").textContent = "Make a wish... 💙";
+  $("#cake-hint").classList.add("hidden");
+  burst();
+  setTimeout(() => goTo("final", { flash: true }), 2200);
+}
+$("#cake-btn").addEventListener("click", blowOut);
+
+async function startMic() {
+  try {
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const src = ctx.createMediaStreamSource(micStream);
+    const an = ctx.createAnalyser(); an.fftSize = 512;
+    src.connect(an);
+    const data = new Uint8Array(an.frequencyBinCount);
+    let loud = 0;
+    micTimer = setInterval(() => {
+      an.getByteFrequencyData(data);
+      const avg = data.reduce((a, b) => a + b, 0) / data.length;
+      loud = avg > 60 ? loud + 1 : 0;       // sustained loud sound = a blow
+      if (loud >= 4) blowOut();
+    }, 80);
+  } catch (_) { /* mic denied — tapping still works */ }
+}
+function stopMic() {
+  clearInterval(micTimer);
+  if (micStream) micStream.getTracks().forEach(t => t.stop());
+  micStream = null;
+}
+
+/* ---------- Final card ---------- */
+function buildFinal() {
+  $("#final-name").textContent = CONFIG.name;
+  const img = $("#final-photo");
+  img.onerror = () => { img.onerror = null; img.src = placeholder(0); };
+  img.src = CONFIG.finalPhoto;
+  $("#letter-body").textContent = CONFIG.letter;
+  $("#letter-sign").textContent = "From, " + CONFIG.from;
+  burst();
+}
+
+/* ---------- Confetti ---------- */
+const cv = $("#confetti"), cx = cv.getContext("2d");
+let bits = [], raf = null;
+function fit() { cv.width = innerWidth; cv.height = innerHeight; }
+addEventListener("resize", fit); fit();
+function burst() {
+  const colors = ["#3a63cc", "#7aa7e0", "#bcd3f3", "#e6b84a", "#fbf4e1", "#2f4fa0"];
+  for (let i = 0; i < 110; i++) bits.push({
+    x: innerWidth / 2, y: innerHeight * 0.45,
+    vx: (Math.random() - .5) * 14, vy: Math.random() * -13 - 3,
+    s: 5 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - .5) * .4,
+    c: colors[i % colors.length], life: 140 + Math.random() * 60
+  });
+  if (!raf) raf = requestAnimationFrame(draw);
+}
+function draw() {
+  cx.clearRect(0, 0, cv.width, cv.height);
+  bits = bits.filter(b => b.life-- > 0);
+  bits.forEach(b => {
+    b.vy += .35; b.x += b.vx; b.y += b.vy; b.r += b.vr;
+    cx.save(); cx.translate(b.x, b.y); cx.rotate(b.r);
+    cx.fillStyle = b.c; cx.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2); cx.restore();
+  });
+  raf = bits.length ? requestAnimationFrame(draw) : null;
+}
+
+/* ---------- Start ---------- */
+goTo(isUnlocked() ? "countdown" : "countdown"); // always begin at the countdown
+tick();
+setInterval(tick, 1000);
+
+</script>
+</body>
+</html>
